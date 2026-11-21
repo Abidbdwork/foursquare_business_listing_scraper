@@ -54,10 +54,20 @@ class foursquare_listing_scraper:
             self.all_working_proxies = []
             logging.warning("proxies.txt not found. Proceeding without proxies.")
 
-        # temp input
-        # query = "https://business.foursquare.com/?q=cafes&location=United+States&lat=39.76&lng=-98.5"
-        query = input("Please enter search url: ")
-        self.queries = [query]
+        env = dict(os.environ)
+        if env.get('JENKINS_URL'):
+            urls = env.get("Input_urls")
+            if urls:
+                urls = [i.strip() for i in urls.splitlines() if i.strip()]
+                logging.info(f"Total input urls found: {len(urls)}")
+            else:
+                raise Exception("No input urls found")
+        else:
+            # temp use
+            # urls = ["https://business.foursquare.com/?q=cafes&location=United+States&lat=39.76&lng=-98.5"]
+            urls = [input("Please enter the BBB URL you would like to scrape: ")]
+
+        self.queries = urls
         self.main_records = []
         self.wsid = None
         self.start_process()
